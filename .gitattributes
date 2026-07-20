@@ -44,3 +44,5 @@
 *.mp4 binary
 *.mov binary
 *.wav binary
+
+.github/workflows/*.lock.yml linguist-generated=true merge=ours
