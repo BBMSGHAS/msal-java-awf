@@ -82,4 +82,4 @@ For each documentation file you reviewed:
 - If you made one or more documentation updates, use `create-pull-request` to open a PR.
   - Title: briefly describe which docs were updated and why (e.g. "Update API endpoint docs to reflect new `/download` route").
   - Body: list each file changed with a one-sentence explanation of what was updated.
-- If no documentation is out of sync with the recent code changes, call `noop` with a short explanation such as "No code changes in the last 24 hours affected documented behaviour."
+- If no documentation is out of sync with the recent code changes, call `noop` with a short explanation such as "No code changes in the last 24 hours affected documented behavior."
