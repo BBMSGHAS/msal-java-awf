@@ -241,6 +241,6 @@ Also remove the production redirect URI from the SPA app registration if you no 
 | Deployment fails with quota error | Subscription has reached resource limits for the region | Try a different region or request a quota increase |
 | SPA returns 404 after deployment | SPA build output not in the correct directory | Verify `ng build` output is in `dist/evidence-portal/browser` and the zip was created from that directory |
 | API returns 500 on startup | Missing environment variables | Run `configure-app-settings.sh` and restart the API App Service: `az webapp restart --name $API_APP --resource-group rg-evidence-workshop` |
-| Evidence download returns 403 from Storage | Managed Identity role assignment has not propagated | Wait 5 minutes for the Storage Blob Data Reader role to propagate, then retry |
+| Evidence download returns 403 from Storage | Managed Identity role assignment has not propagated | Wait 5 minutes for the Storage Blob Data Contributor role to propagate, then retry |
 | "redirect_uri mismatch" on sign-in | Production redirect URI not added to app registration | Add `https://<spa-app-name>.azurewebsites.net` as a SPA platform redirect URI in the Entra Admin Center |
 | CORS errors in the deployed SPA | API CORS configuration only allows localhost | The API production profile should allow the deployed SPA origin; verify `application.properties` CORS settings |

@@ -43,9 +43,9 @@ mvn spring-boot:run
 Open `sample-app/api/src/main/java/com/example/evidence/controller/CaseController.java` and locate the `POST /api/cases` method. Notice the `@PreAuthorize("hasAuthority('ROLE_CaseAdmin')")` annotation. This annotation restricts the endpoint to users whose JWT contains `CaseAdmin` in the `roles` claim.
 
 ```java
-@PostMapping
+@PostMapping("/cases")
 @PreAuthorize("hasAuthority('ROLE_CaseAdmin')")
-public ResponseEntity<Case> createCase(@RequestBody CreateCaseRequest request) {
+public ResponseEntity<CaseDetailResponse> createCase(@RequestBody Case newCase) {
     // ...
 }
 ```
