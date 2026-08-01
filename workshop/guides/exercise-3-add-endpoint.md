@@ -1,6 +1,6 @@
 ---
 title: "Exercise 3: Add a Role-Protected Endpoint"
-description: "Step-by-step guide for experiencing the full RBAC cycle from 403 Forbidden to 201 Created through Entra ID role assignment"
+description: "Step-by-step guide for experiencing the full RBAC cycle from 403 Forbidden to 200 OK through Entra ID role assignment"
 ms.date: 2026-04-20
 ms.topic: tutorial
 estimated_reading_time: 5
@@ -8,7 +8,7 @@ estimated_reading_time: 5
 
 ## Objective
 
-Experience the full role-based access control (RBAC) cycle: attempt a protected operation (403 Forbidden), assign the required app role, re-authenticate, and successfully complete the operation (201 Created). This exercise demonstrates how Entra ID app roles propagate through JWT tokens and enforce authorization in the API.
+Experience the full role-based access control (RBAC) cycle: attempt a protected operation (403 Forbidden), assign the required app role, re-authenticate, and successfully complete the operation (200 OK). This exercise demonstrates how Entra ID app roles propagate through JWT tokens and enforce authorization in the API.
 
 **Duration:** 20 minutes
 
@@ -43,9 +43,9 @@ mvn spring-boot:run
 Open `sample-app/api/src/main/java/com/example/evidence/controller/CaseController.java` and locate the `POST /api/cases` method. Notice the `@PreAuthorize("hasAuthority('ROLE_CaseAdmin')")` annotation. This annotation restricts the endpoint to users whose JWT contains `CaseAdmin` in the `roles` claim.
 
 ```java
-@PostMapping
+@PostMapping("/cases")
 @PreAuthorize("hasAuthority('ROLE_CaseAdmin')")
-public ResponseEntity<Case> createCase(@RequestBody CreateCaseRequest request) {
+public ResponseEntity<CaseDetailResponse> createCase(@RequestBody Case newCase) {
     // ...
 }
 ```
@@ -92,11 +92,11 @@ Return to the SPA and sign out. Then sign in again. This is the critical step: t
 
 > **Key learning:** Tokens are cached by MSAL. Role changes in Entra ID do not take effect until the user obtains a new token. In production, token lifetimes (typically 60-90 minutes) determine how long stale role assignments persist.
 
-### Step 6: Attempt to Create a Case Again (Expect 201)
+### Step 6: Attempt to Create a Case Again (Expect 200)
 
 Repeat the case creation request from Step 2 (using the new token from your fresh sign-in).
 
-Expected result: **201 Created**. The response body contains the newly created case with a generated case ID.
+Expected result: **200 OK**. The response body contains the newly created case with a generated case ID.
 
 ### Step 7: Verify the New Case Appears
 
