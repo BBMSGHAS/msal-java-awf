@@ -31,7 +31,7 @@ Resource Group
 │
 ├── Private DNS Zone: privatelink.dfs.<storage-suffix>
 │
-├── ADLS Gen2 (HNS)  —  shared keys: disabled,  publicNetworkAccess: Disabled
+├── ADLS Gen2 (HNS)  —  shared keys: disabled,  publicNetworkAccess: Enabled (defaultAction: Deny)
 │
 └── Application Insights + Log Analytics
 ```
@@ -72,9 +72,9 @@ Open `infra/main.bicepparam` and update the parameter values with the app regist
 
 ### Step 3: Deploy the Infrastructure
 
-Run the Bicep deployment. This creates the Virtual Network, App Service Plan (S1 minimum), two App Services with Regional VNet integration and Managed Identity, ADLS Gen2 storage (HNS, shared keys disabled, public access disabled), the Private Endpoint and Private DNS zone for storage, Application Insights, and the `Storage Blob Data Contributor` role assignment for the API Managed Identity.
+Run the Bicep deployment. This creates the Virtual Network, App Service Plan (S1 minimum), two App Services with Regional VNet integration and Managed Identity, ADLS Gen2 storage (HNS, shared keys disabled, `publicNetworkAccess=Enabled` with `networkAcls.defaultAction=Deny`), the Private Endpoint and Private DNS zone for storage, Application Insights, and the `Storage Blob Data Contributor` role assignment for the API Managed Identity.
 
-For the seed step (Step 5) to work over OAuth without ever using a shared key, pass your public IP and Entra principal objectId. Bicep will temporarily allow-list your IP and grant your principal `Storage Blob Data Contributor`. After the data is uploaded, you'll re-deploy with `deployerIp=''` to flip storage back to `publicNetworkAccess=Disabled`.
+For the seed step (Step 5) to work over OAuth without ever using a shared key, pass your public IP and Entra principal objectId. Bicep will temporarily allow-list your IP and grant your principal `Storage Blob Data Contributor`. After the data is uploaded, you'll re-deploy with `deployerIp=''` to remove the deployer IP from the allow-list.
 
 ```bash
 MY_IP=$(curl -s https://api.ipify.org)
@@ -129,7 +129,7 @@ az storage blob upload-batch \
 
 ### Step 5b: Re-lock storage (revoke deployer IP)
 
-Now that the data is in place, re-deploy Bicep with `deployerIp=''` so the storage account flips back to `publicNetworkAccess=Disabled`. From here on, only the App Services (via the Private Endpoint) can reach storage data:
+Now that the data is in place, re-deploy Bicep with `deployerIp=''` to remove the deployer IP from the storage `networkAcls.ipRules`. The storage account remains `publicNetworkAccess=Enabled` (required for `virtualNetworkRules` to take effect), but the `defaultAction=Deny` combined with the VNet rule means only traffic from `snet-app` can reach the account:
 
 ```bash
 az deployment group create \
@@ -221,7 +221,7 @@ Confirm each of these items works in the deployed environment:
 - [ ] The header shows your signed-in name and the API `/api/me` endpoint returns your roles + scopes
 - [ ] Case list loads with data (proves the API can read ADLS Gen2 over the Private Endpoint via Managed Identity)
 - [ ] Evidence file downloads as a valid PDF
-- [ ] Storage account shows `publicNetworkAccess: Disabled` and `allowSharedKeyAccess: false` in `az storage account show`
+- [ ] Storage account shows `publicNetworkAccess: Enabled`, `networkAcls.defaultAction: Deny`, and `allowSharedKeyAccess: false` in `az storage account show`
 - [ ] Application Insights shows telemetry from both applications
 
 ## Cleanup
