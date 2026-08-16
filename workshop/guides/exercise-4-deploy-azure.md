@@ -31,7 +31,7 @@ Resource Group
 │
 ├── Private DNS Zone: privatelink.dfs.<storage-suffix>
 │
-├── ADLS Gen2 (HNS)  —  shared keys: disabled,  publicNetworkAccess: Disabled
+├── ADLS Gen2 (HNS)  —  shared keys: disabled,  publicNetworkAccess: Enabled (defaultAction: Deny + VNet rule)
 │
 └── Application Insights + Log Analytics
 ```
